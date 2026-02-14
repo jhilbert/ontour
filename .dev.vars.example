@@ -1,0 +1,5 @@
+SESSION_SECRET=replace-with-long-random-secret
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=replace-with-strong-password
+ALLOWED_ORIGIN=http://localhost:5173
+R2_PUBLIC_BASE_URL=

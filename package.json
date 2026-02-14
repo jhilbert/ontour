@@ -1,0 +1,36 @@
+{
+  "name": "ontour-travel-log",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:web": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck:worker": "tsc --noEmit -p worker/tsconfig.json",
+    "preview": "vite preview",
+    "dev:api": "wrangler dev",
+    "dev:full": "concurrently -k -n WEB,API -c cyan,magenta \"npm:dev:web\" \"npm:dev:api\"",
+    "deploy:api": "wrangler deploy",
+    "d1:migrate:local": "wrangler d1 migrations apply DB --local",
+    "d1:migrate:remote": "wrangler d1 migrations apply DB --remote"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260208.0",
+    "@types/node": "^18.19.67",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^3.1.0",
+    "concurrently": "^9.2.1",
+    "typescript": "^5.4.5",
+    "vite": "^4.5.5",
+    "wrangler": "^4.47.1"
+  },
+  "volta": {
+    "node": "20.18.1"
+  }
+}

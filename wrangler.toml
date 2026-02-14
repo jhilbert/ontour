@@ -1,0 +1,22 @@
+name = "ontour-api"
+main = "worker/src/index.ts"
+compatibility_date = "2026-02-14"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = true
+
+[vars]
+ALLOWED_ORIGIN = "https://ontour-c73.pages.dev"
+R2_PUBLIC_BASE_URL = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ontour-db"
+database_id = "b3e3689d-4d96-4f74-ae5e-ed002db17e51"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "ontour-images"
