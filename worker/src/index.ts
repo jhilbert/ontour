@@ -87,7 +87,7 @@ function errorResponse(request: Request, env: Env, message: string, status: numb
 
 function corsHeaders(request: Request, env: Env): Record<string, string> {
   const origin = request.headers.get("Origin");
-  if (!origin || !env.ALLOWED_ORIGIN || origin !== env.ALLOWED_ORIGIN) {
+  if (!origin || !isAllowedOrigin(origin, env.ALLOWED_ORIGIN)) {
     return {};
   }
   return {
@@ -95,6 +95,53 @@ function corsHeaders(request: Request, env: Env): Record<string, string> {
     "Access-Control-Allow-Credentials": "true",
     Vary: "Origin"
   };
+}
+
+function isAllowedOrigin(origin: string, configuredAllowOrigins?: string): boolean {
+  if (!configuredAllowOrigins) {
+    return false;
+  }
+
+  const allowRules = configuredAllowOrigins
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  if (allowRules.length === 0) {
+    return false;
+  }
+
+  let originUrl: URL;
+  try {
+    originUrl = new URL(origin);
+  } catch {
+    return false;
+  }
+
+  for (const rule of allowRules) {
+    if (rule === "*") {
+      return true;
+    }
+    if (!rule.includes("*")) {
+      if (rule === origin) {
+        return true;
+      }
+      continue;
+    }
+    let ruleUrl: URL;
+    try {
+      ruleUrl = new URL(rule.replace("*.", "placeholder."));
+    } catch {
+      continue;
+    }
+    const wildcardHost = ruleUrl.hostname.replace(/^placeholder\./, "");
+    if (originUrl.protocol !== ruleUrl.protocol) {
+      continue;
+    }
+    if (originUrl.hostname === wildcardHost || originUrl.hostname.endsWith(`.${wildcardHost}`)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function optionsResponse(request: Request, env: Env): Response {
@@ -176,30 +223,23 @@ async function hashPassword(password: string, salt: string): Promise<string> {
 }
 
 function sessionCookie(token: string, secure: boolean): string {
-  const parts = [
-    `${SESSION_COOKIE}=${encodeURIComponent(token)}`,
-    "HttpOnly",
-    "Path=/",
-    "SameSite=Lax",
-    `Max-Age=${SESSION_TTL_SECONDS}`
-  ];
+  const parts = [`${SESSION_COOKIE}=${encodeURIComponent(token)}`, "HttpOnly", "Path=/", `Max-Age=${SESSION_TTL_SECONDS}`];
   if (secure) {
+    parts.push("SameSite=None");
     parts.push("Secure");
+  } else {
+    parts.push("SameSite=Lax");
   }
   return parts.join("; ");
 }
 
 function clearSessionCookie(secure: boolean): string {
-  const parts = [
-    `${SESSION_COOKIE}=`,
-    "HttpOnly",
-    "Path=/",
-    "SameSite=Lax",
-    "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
-    "Max-Age=0"
-  ];
+  const parts = [`${SESSION_COOKIE}=`, "HttpOnly", "Path=/", "Expires=Thu, 01 Jan 1970 00:00:00 GMT", "Max-Age=0"];
   if (secure) {
+    parts.push("SameSite=None");
     parts.push("Secure");
+  } else {
+    parts.push("SameSite=Lax");
   }
   return parts.join("; ");
 }

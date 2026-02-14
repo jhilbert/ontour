@@ -1,6 +1,10 @@
 import type { ManagedUsers, Post, Session } from "./types";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
+const DEFAULT_WORKER_API_BASE = "https://ontour-api.hilbert.workers.dev";
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.DEV ? "" : DEFAULT_WORKER_API_BASE)).replace(
+  /\/$/,
+  ""
+);
 
 class ApiError extends Error {
   status: number;

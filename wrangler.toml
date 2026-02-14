@@ -8,7 +8,7 @@ preview_urls = false
 enabled = true
 
 [vars]
-ALLOWED_ORIGIN = "https://ontour-c73.pages.dev"
+ALLOWED_ORIGIN = "https://ontour-c73.pages.dev,https://*.ontour-c73.pages.dev"
 R2_PUBLIC_BASE_URL = ""
 
 [[d1_databases]]
